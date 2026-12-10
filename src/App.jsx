@@ -352,7 +352,7 @@ export default function App() {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#0b1120] bg-stage-mesh text-slate-100 flex flex-col selection:bg-amber-400 selection:text-slate-950">
+    <div className="relative min-h-[100dvh] bg-[#0b1120] bg-stage-mesh text-slate-100 flex flex-col selection:bg-amber-400 selection:text-slate-950">
       {/* Animated Floating Aurora Orbs */}
       <AmbientBackdrop />
 
@@ -394,10 +394,8 @@ export default function App() {
       <main className="relative z-10 flex-1 max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28 sm:pb-10">
         {/* Uplifting Studio Hero Welcome Panel */}
         {currentUser && !searchTerm && (
-          <section className="card-reveal relative mb-6 rounded-3xl glass-panel-gold overflow-hidden p-4 sm:p-6">
-            <div className="animated-accent-strip absolute top-0 left-0 right-0 h-[2px] opacity-75" />
-            <div className="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-teal-400/18 blur-3xl pointer-events-none" />
-            <div className="absolute -left-10 -bottom-14 w-56 h-56 rounded-full bg-amber-400/16 blur-3xl pointer-events-none" />
+          <section className="card-reveal relative mb-5 sm:mb-6 rounded-2xl sm:rounded-3xl glass-panel-gold overflow-hidden p-4 sm:p-6">
+            <div className="animated-accent-strip absolute top-0 left-0 right-0 h-[2px] opacity-80" />
 
             <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1 min-w-0">
@@ -581,7 +579,13 @@ export default function App() {
 
       {/* Mobile User Profile & Switcher Modal */}
       {isProfileModalOpen && (
-        <div className="modal-backdrop-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#060c1a]/80 backdrop-blur-xl sm:hidden">
+        <div
+          style={{
+            paddingTop: 'calc(var(--safe-top) + 1rem)',
+            paddingBottom: 'calc(var(--safe-bottom) + 1rem)',
+          }}
+          className="modal-backdrop-in fixed inset-0 z-50 flex items-center justify-center px-4 bg-[#060c1a]/88 sm:hidden"
+        >
           <div className="panel-enter glass-panel rounded-3xl overflow-hidden w-full max-w-xs text-center">
             <div className="animated-accent-strip h-1 w-full" />
             <div className="p-6 space-y-4">

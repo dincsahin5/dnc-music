@@ -45,21 +45,24 @@ export default function AuthModal({ isOpen, onLoginSuccess }) {
   };
 
   return (
-    <div className="modal-backdrop-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#070d1c]/80 backdrop-blur-2xl overflow-y-auto">
-      {/* Uplifting Ambient Aurora Orbs behind Auth Card */}
+    <div
+      style={{
+        paddingTop: 'calc(var(--safe-top) + 1rem)',
+        paddingBottom: 'calc(var(--safe-bottom) + 1rem)',
+      }}
+      className="modal-backdrop-in fixed inset-0 z-50 flex items-start sm:items-center justify-center px-4 bg-[#070d1c]/94 sm:bg-[#070d1c]/84 sm:backdrop-blur-md overflow-y-auto"
+    >
+      {/* Pure Radial Aurora Orbs (zero CSS blur filter for 120fps mobile) */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="aurora-orb-1 absolute top-1/4 left-1/4 w-80 h-80 rounded-full bg-amber-400/18 blur-[110px]" />
-        <div className="aurora-orb-2 absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full bg-teal-400/18 blur-[110px]" />
-        <div className="aurora-orb-3 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-sky-400/10 blur-[120px]" />
+        <div className="aurora-orb-1 absolute -top-20 -left-20 w-96 h-96 rounded-full" />
+        <div className="aurora-orb-2 absolute -bottom-20 -right-20 w-96 h-96 rounded-full" />
       </div>
 
-      <div className="panel-enter relative w-full max-w-md glass-panel rounded-3xl overflow-hidden">
+      <div className="panel-enter relative w-full max-w-md glass-panel rounded-3xl overflow-hidden my-auto">
         {/* Animated Luminous Top Strip */}
         <div className="animated-accent-strip h-1 w-full" />
 
         <div className="relative p-6 sm:p-8">
-          {/* Soft Inner Glow */}
-          <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-56 h-40 bg-gradient-to-b from-amber-400/20 via-teal-400/10 to-transparent rounded-full blur-3xl pointer-events-none" />
 
           {/* Brand Header */}
           <div className="text-center mb-6 relative">

@@ -102,14 +102,11 @@ export default function StageModeView({
 
   return (
     <div className="modal-backdrop-in fixed inset-0 z-50 bg-[#050914] text-white flex flex-col select-none overflow-hidden font-sans">
-      {/* Subtle Top Stage Spotlight Wash matching Category Color */}
+      {/* Top Console Bar (safe-area aware!) */}
       <div
-        className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 w-[48rem] h-40 rounded-full blur-[120px] opacity-20 transition-colors duration-700"
-        style={{ backgroundColor: accentColor }}
-      />
-
-      {/* Top Console Bar */}
-      <div className="relative shrink-0 bg-[#0a1224]/92 backdrop-blur-xl border-b border-white/[0.09] px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 shadow-2xl">
+        style={{ paddingTop: 'calc(var(--safe-top) + 0.625rem)' }}
+        className="relative shrink-0 bg-[#0a1224] border-b border-white/[0.09] px-3 sm:px-6 pb-2.5 flex items-center justify-between gap-2 shadow-2xl"
+      >
         <div className="animated-accent-strip absolute top-0 left-0 right-0 h-[2px] opacity-70" />
 
         {/* Left: Quick Nav & Index */}
@@ -323,7 +320,10 @@ export default function StageModeView({
         </div>
 
         {/* Floating Mobile Next / Prev Buttons */}
-        <div className="sm:hidden fixed bottom-5 left-4 right-4 flex items-center justify-between pointer-events-none z-40">
+        <div
+          style={{ bottom: 'calc(var(--safe-bottom) + 1.25rem)' }}
+          className="sm:hidden fixed left-4 right-4 flex items-center justify-between pointer-events-none z-40"
+        >
           <button
             onClick={goToPrev}
             disabled={currentSongIndex === 0}
@@ -345,7 +345,10 @@ export default function StageModeView({
 
         {/* Animated Fast Song Drawer */}
         {showSongList && (
-          <div className="drawer-slide-in absolute right-0 top-0 bottom-0 w-72 sm:w-88 bg-[#0c152b]/96 border-l border-white/12 z-50 flex flex-col shadow-2xl backdrop-blur-2xl">
+          <div
+            style={{ paddingBottom: 'var(--safe-bottom)' }}
+            className="drawer-slide-in absolute right-0 top-0 bottom-0 w-72 sm:w-88 bg-[#0c152b]/98 border-l border-white/12 z-50 flex flex-col shadow-2xl"
+          >
             <div className="p-3.5 border-b border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Disc className="w-4 h-4 text-amber-300 animate-spin-slow" />

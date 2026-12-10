@@ -12,7 +12,10 @@ export default function MobileBottomNav({
   pendingAccessCount = 0,
 }) {
   return (
-    <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0d152a]/92 backdrop-blur-2xl border-t border-white/[0.1] px-3 py-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_36px_rgba(2,6,23,0.75)]">
+    <div
+      style={{ paddingBottom: 'max(0.75rem, var(--safe-bottom))' }}
+      className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0d152a]/98 border-t border-white/[0.1] px-3 pt-2 shadow-[0_-10px_28px_rgba(2,6,23,0.75)]"
+    >
       <div className="flex items-center justify-around max-w-md mx-auto">
         {/* All Songs / Home */}
         <button

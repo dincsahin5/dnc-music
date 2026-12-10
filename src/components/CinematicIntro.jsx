@@ -5,10 +5,10 @@ export default function CinematicIntro({ onComplete, welcomeName = null }) {
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    const exitTimer = setTimeout(() => setExiting(true), 1550);
+    const exitTimer = setTimeout(() => setExiting(true), 1150);
     const doneTimer = setTimeout(() => {
       if (onComplete) onComplete();
-    }, 2050);
+    }, 1520);
 
     return () => {
       clearTimeout(exitTimer);
@@ -21,21 +21,29 @@ export default function CinematicIntro({ onComplete, welcomeName = null }) {
     setExiting(true);
     setTimeout(() => {
       if (onComplete) onComplete();
-    }, 320);
+    }, 240);
   };
 
   return (
     <div
       onClick={handleSkip}
-      className={`fixed inset-0 z-[90] flex flex-col items-center justify-center bg-[#090f1e] overflow-hidden cursor-pointer transition-all duration-500 ${
-        exiting ? 'opacity-0 scale-105 pointer-events-none' : 'opacity-100 scale-100'
+      style={{
+        paddingTop: 'var(--safe-top)',
+        paddingBottom: 'var(--safe-bottom)',
+      }}
+      className={`fixed inset-0 z-[90] flex flex-col items-center justify-center bg-[#090f1e] overflow-hidden cursor-pointer transition-opacity duration-350 ${
+        exiting ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
-      {/* Blooming Aurora Spotlights */}
+      {/* Zero-blur Radial Spotlights (120fps on mobile) */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[36rem] h-[36rem] rounded-full bg-gradient-to-tr from-amber-500/20 via-teal-400/15 to-sky-400/20 blur-[110px]" />
-        <div className="absolute top-1/4 left-1/4 w-72 h-72 rounded-full bg-amber-400/15 blur-[90px] aurora-orb-1" />
-        <div className="absolute bottom-1/4 right-1/4 w-72 h-72 rounded-full bg-teal-400/15 blur-[90px] aurora-orb-2" />
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[34rem] h-[34rem] rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(251,191,36,0.2) 0%, rgba(45,212,191,0.14) 38%, transparent 72%)',
+          }}
+        />
       </div>
 
       {/* Center Emblem & Soundwave Rings */}

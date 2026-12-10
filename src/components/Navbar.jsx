@@ -16,7 +16,10 @@ export default function Navbar({
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   return (
-    <header className="header-drop-in sticky top-0 z-30 bg-[#0d152a]/82 backdrop-blur-2xl px-3 sm:px-6 py-2.5 transition-all shadow-[0_12px_36px_rgba(2,6,23,0.45)]">
+    <header
+      style={{ paddingTop: 'calc(var(--safe-top) + 0.625rem)' }}
+      className="header-drop-in sticky top-0 z-30 bg-[#0d152a]/96 sm:bg-[#0d152a]/88 sm:backdrop-blur-md px-3 sm:px-6 pb-2.5 transition-all shadow-[0_10px_30px_rgba(2,6,23,0.45)]"
+    >
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
         {/* Brand: DNC MUSIC with Luminous Equalizer */}
         <div className="flex items-center gap-3 min-w-0">

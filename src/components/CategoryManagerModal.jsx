@@ -60,12 +60,21 @@ export default function CategoryManagerModal({
   };
 
   return (
-    <div className="modal-backdrop-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#060c1a]/78 backdrop-blur-xl">
-      <div className="panel-enter relative w-full max-w-xl glass-panel rounded-3xl overflow-hidden">
-        <div className="animated-accent-strip h-1 w-full" />
+    <div
+      style={{
+        paddingTop: 'calc(var(--safe-top) + 0.75rem)',
+        paddingBottom: 'calc(var(--safe-bottom) + 0.75rem)',
+      }}
+      className="modal-backdrop-in fixed inset-0 z-50 flex items-start sm:items-center justify-center px-3 sm:px-4 bg-[#060c1a]/88 sm:bg-[#060c1a]/78 sm:backdrop-blur-md"
+    >
+      <div
+        style={{ maxHeight: 'calc(100dvh - var(--safe-top) - var(--safe-bottom) - 1.5rem)' }}
+        className="panel-enter relative w-full max-w-xl glass-panel rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col my-auto"
+      >
+        <div className="animated-accent-strip h-1 w-full shrink-0" />
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.09] bg-[#0c1428]/70">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-white/[0.09] bg-[#0c1428]/80 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-sky-400/15 border border-sky-400/30 text-sky-300 flex items-center justify-center">
               <Tag className="w-4 h-4" />
@@ -82,7 +91,7 @@ export default function CategoryManagerModal({
           </button>
         </div>
 
-        <div className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
           {/* Add New Category Form */}
           <form
             onSubmit={handleCreate}

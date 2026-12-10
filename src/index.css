@@ -1,12 +1,20 @@
 @import "tailwindcss";
 
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
 @layer base {
-  body {
+  html, body {
     font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: #0b1120;
     color: #f1f5f9;
     overflow-x: hidden;
-    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
   }
 
   code, pre, .font-mono {
@@ -14,97 +22,99 @@
   }
 }
 
+/* Safe-area helpers */
+.pt-safe {
+  padding-top: var(--safe-top);
+}
+
+.pb-safe {
+  padding-bottom: var(--safe-bottom);
+}
+
 /* ============================================================
-   UPLIFTING STUDIO AURORA BACKGROUND
+   UPLIFTING STUDIO BACKGROUND (NO background-attachment: fixed for 120fps scroll!)
    ============================================================ */
 .bg-stage-mesh {
   background-color: #0b1120;
-  background-image:
-    radial-gradient(ellipse 80% 55% at 10% -5%, rgba(251, 191, 36, 0.16) 0%, transparent 58%),
-    radial-gradient(ellipse 75% 55% at 92% 5%, rgba(45, 212, 191, 0.16) 0%, transparent 58%),
-    radial-gradient(ellipse 70% 50% at 50% 45%, rgba(56, 189, 248, 0.08) 0%, transparent 62%),
-    radial-gradient(ellipse 65% 55% at 85% 95%, rgba(251, 113, 133, 0.11) 0%, transparent 60%),
-    linear-gradient(180deg, #0c1324 0%, #0b1120 45%, #0d1629 100%);
-  background-attachment: fixed;
+  background-image: linear-gradient(180deg, #0d1529 0%, #0b1120 48%, #0e182e 100%);
 }
 
-/* Floating Animated Aurora Orbs */
+/* Zero-filter GPU radial orbs (replaces heavy blur(120px) for silky mobile FPS) */
 @keyframes aurora-drift-1 {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  33% { transform: translate3d(40px, 28px, 0) scale(1.08); }
-  66% { transform: translate3d(-24px, 42px, 0) scale(0.95); }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(26px, 18px, 0); }
 }
 
 @keyframes aurora-drift-2 {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  33% { transform: translate3d(-45px, 32px, 0) scale(1.1); }
-  66% { transform: translate3d(28px, -22px, 0) scale(0.96); }
-}
-
-@keyframes aurora-drift-3 {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(30px, -35px, 0) scale(1.12); }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-28px, 20px, 0); }
 }
 
 .aurora-orb-1 {
-  animation: aurora-drift-1 18s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.2) 0%, rgba(251, 191, 36, 0.06) 42%, transparent 72%);
+  animation: aurora-drift-1 20s ease-in-out infinite;
   will-change: transform;
 }
 
 .aurora-orb-2 {
-  animation: aurora-drift-2 22s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(45, 212, 191, 0.2) 0%, rgba(45, 212, 191, 0.06) 42%, transparent 72%);
+  animation: aurora-drift-2 24s ease-in-out infinite;
   will-change: transform;
 }
 
 .aurora-orb-3 {
-  animation: aurora-drift-3 26s ease-in-out infinite;
-  will-change: transform;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, rgba(56, 189, 248, 0.04) 45%, transparent 72%);
+}
+
+/* On mobile, keep background completely static on a single GPU layer for max FPS & battery */
+@media (max-width: 768px) {
+  .aurora-orb-1,
+  .aurora-orb-2 {
+    animation: none;
+    will-change: auto;
+  }
 }
 
 /* ============================================================
-   FROSTED GLASS & LUMINOUS PANELS
+   HIGH-FPS LUMINOUS PANELS (Avoids heavy stacked backdrop-filters on mobile!)
    ============================================================ */
 .glass-panel {
-  background: linear-gradient(155deg, rgba(22, 33, 58, 0.82) 0%, rgba(14, 21, 39, 0.92) 100%);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: linear-gradient(155deg, rgba(21, 32, 56, 0.96) 0%, rgba(12, 19, 36, 0.98) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.18);
   box-shadow:
-    0 24px 60px -16px rgba(2, 6, 23, 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 20px 50px -16px rgba(2, 6, 23, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
 
 .glass-panel-gold {
-  background: linear-gradient(140deg, rgba(251, 191, 36, 0.14) 0%, rgba(20, 30, 52, 0.86) 55%, rgba(20, 184, 166, 0.1) 100%);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(251, 191, 36, 0.28);
+  background: linear-gradient(135deg, rgba(42, 43, 52, 0.92) 0%, rgba(18, 28, 50, 0.95) 55%, rgba(16, 42, 52, 0.92) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.3);
   box-shadow:
-    0 20px 50px -15px rgba(245, 158, 11, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    0 16px 40px -14px rgba(245, 158, 11, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11);
 }
 
+/* Card surface: zero backdrop-filter so scrolling 100+ songs stays locked at 60/120fps */
 .glass-card {
-  background: linear-gradient(160deg, rgba(23, 34, 58, 0.78) 0%, rgba(14, 21, 38, 0.9) 100%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: linear-gradient(160deg, rgba(22, 33, 58, 0.95) 0%, rgba(13, 20, 38, 0.98) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
   box-shadow:
-    0 12px 32px -12px rgba(2, 6, 23, 0.6),
+    0 10px 26px -12px rgba(2, 6, 23, 0.65),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  content-visibility: auto;
+  contain-intrinsic-size: 0 320px;
 }
 
-/* Glowing accents */
-.neon-glow-amber {
-  box-shadow: 0 0 24px rgba(251, 191, 36, 0.32);
-}
-
-.neon-glow-teal {
-  box-shadow: 0 0 24px rgba(45, 212, 191, 0.32);
+@media (min-width: 769px) {
+  .glass-panel {
+    background: linear-gradient(155deg, rgba(22, 33, 58, 0.88) 0%, rgba(13, 20, 38, 0.94) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
 }
 
 /* ============================================================
-   CINEMATIC ENTRANCE & PANEL CHOREOGRAPHY
+   PURE GPU-COMPOSITED ANIMATIONS (transform & opacity ONLY — ZERO filter blur!)
    ============================================================ */
 @keyframes backdrop-fade-in {
   from { opacity: 0; }
@@ -114,154 +124,145 @@
 @keyframes panel-spring-in {
   0% {
     opacity: 0;
-    transform: translateY(22px) scale(0.95);
-    filter: blur(6px);
+    transform: translate3d(0, 16px, 0) scale(0.97);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes tab-fade-slide {
   0% {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate3d(0, 8px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes card-reveal {
   0% {
     opacity: 0;
-    transform: translateY(18px) scale(0.97);
+    transform: translate3d(0, 14px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes drawer-slide-in {
   0% {
     opacity: 0;
-    transform: translateX(36px);
+    transform: translate3d(28px, 0, 0);
   }
   100% {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes header-drop-in {
   0% {
     opacity: 0;
-    transform: translateY(-14px);
+    transform: translate3d(0, -10px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes song-switch-in {
   0% {
     opacity: 0;
-    transform: translateY(12px) scale(0.985);
+    transform: translate3d(0, 10px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .modal-backdrop-in {
-  animation: backdrop-fade-in 0.24s ease-out both;
+  animation: backdrop-fade-in 0.18s ease-out both;
 }
 
 .panel-enter {
-  animation: panel-spring-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: panel-spring-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .tab-content-in {
-  animation: tab-fade-slide 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: tab-fade-slide 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .card-reveal {
-  animation: card-reveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: card-reveal 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .drawer-slide-in {
-  animation: drawer-slide-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: drawer-slide-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .header-drop-in {
-  animation: header-drop-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: header-drop-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .song-switch-in {
-  animation: song-switch-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: song-switch-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* ============================================================
-   CINEMATIC INTRO SPLASH ANIMATIONS
+   CINEMATIC INTRO SPLASH ANIMATIONS (GPU-only, 120fps)
    ============================================================ */
 @keyframes intro-disc-enter {
   0% {
     opacity: 0;
-    transform: scale(0.45) rotate(-140deg);
-    filter: blur(12px);
+    transform: scale(0.55) rotate(-110deg);
   }
-  65% {
+  70% {
     opacity: 1;
-    transform: scale(1.06) rotate(12deg);
-    filter: blur(0);
+    transform: scale(1.05) rotate(8deg);
   }
   100% {
     opacity: 1;
     transform: scale(1) rotate(0deg);
-    filter: blur(0);
   }
 }
 
 @keyframes intro-ring-pulse {
   0% {
-    opacity: 0.75;
-    transform: scale(0.82);
+    opacity: 0.7;
+    transform: scale(0.85);
   }
   100% {
     opacity: 0;
-    transform: scale(2.15);
+    transform: scale(2.05);
   }
 }
 
 @keyframes intro-title-reveal {
   0% {
     opacity: 0;
-    letter-spacing: 0.48em;
-    transform: translateY(14px);
-    filter: blur(8px);
+    transform: translate3d(0, 14px, 0) scale(0.95);
   }
   100% {
     opacity: 1;
-    letter-spacing: 0.14em;
-    transform: translateY(0);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes intro-sub-reveal {
   0% {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate3d(0, 10px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -271,32 +272,32 @@
 }
 
 .intro-disc-enter {
-  animation: intro-disc-enter 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: intro-disc-enter 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .intro-ring-1 {
-  animation: intro-ring-pulse 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.15s infinite;
+  animation: intro-ring-pulse 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.1s infinite;
 }
 
 .intro-ring-2 {
-  animation: intro-ring-pulse 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.65s infinite;
+  animation: intro-ring-pulse 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.55s infinite;
 }
 
 .intro-title-reveal {
-  animation: intro-title-reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+  animation: intro-title-reveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
 }
 
 .intro-sub-reveal {
-  animation: intro-sub-reveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.48s both;
+  animation: intro-sub-reveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
 }
 
 .intro-progress-bar {
   transform-origin: left center;
-  animation: intro-bar-grow 1.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  animation: intro-bar-grow 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
 }
 
 /* ============================================================
-   CONTINUOUS AMBIENT MOTION (SPIN, SHIMMER, EQUALIZER)
+   CONTINUOUS AMBIENT MOTION (GPU scaleY & rotate — zero layout reflow!)
    ============================================================ */
 @keyframes spin-slow {
   from { transform: rotate(0deg); }
@@ -307,53 +308,48 @@
   animation: spin-slow 9s linear infinite;
 }
 
-@keyframes shimmer-sweep {
-  0% { transform: translateX(-140%) skewX(-20deg); }
-  100% { transform: translateX(240%) skewX(-20deg); }
-}
+/* Hover shimmer only on pointer-hover desktop devices */
+@media (hover: hover) {
+  @keyframes shimmer-sweep {
+    0% { transform: translateX(-140%) skewX(-20deg); }
+    100% { transform: translateX(240%) skewX(-20deg); }
+  }
 
-.card-shimmer::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: 45%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.08),
-    transparent
-  );
-  transform: translateX(-140%) skewX(-20deg);
-  pointer-events: none;
-}
+  .card-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+    transform: translateX(-140%) skewX(-20deg);
+    pointer-events: none;
+  }
 
-.card-shimmer:hover::after {
-  animation: shimmer-sweep 0.85s ease-out;
-}
-
-@keyframes border-glow-flow {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
+  .card-shimmer:hover::after {
+    animation: shimmer-sweep 0.75s ease-out;
+  }
 }
 
 .animated-accent-strip {
   background: linear-gradient(90deg, #f59e0b, #2dd4bf, #38bdf8, #fb7185, #f59e0b);
-  background-size: 300% 100%;
-  animation: border-glow-flow 7s ease infinite;
 }
 
-/* Equalizer audio bar animation */
-@keyframes eq-bounce-1 { 0%, 100% { height: 4px; } 50% { height: 15px; } }
-@keyframes eq-bounce-2 { 0%, 100% { height: 14px; } 50% { height: 5px; } }
-@keyframes eq-bounce-3 { 0%, 100% { height: 7px; } 50% { height: 17px; } }
-@keyframes eq-bounce-4 { 0%, 100% { height: 16px; } 50% { height: 8px; } }
-@keyframes eq-bounce-5 { 0%, 100% { height: 6px; } 50% { height: 14px; } }
+/* GPU-composited Equalizer bars using transform: scaleY (ZERO layout thrashing!) */
+@keyframes eq-scale-1 { 0%, 100% { transform: scaleY(0.32); } 50% { transform: scaleY(1); } }
+@keyframes eq-scale-2 { 0%, 100% { transform: scaleY(0.92); } 50% { transform: scaleY(0.35); } }
+@keyframes eq-scale-3 { 0%, 100% { transform: scaleY(0.45); } 50% { transform: scaleY(1); } }
+@keyframes eq-scale-4 { 0%, 100% { transform: scaleY(0.95); } 50% { transform: scaleY(0.48); } }
+@keyframes eq-scale-5 { 0%, 100% { transform: scaleY(0.42); } 50% { transform: scaleY(0.88); } }
 
-.eq-bar-1 { height: 8px; animation: eq-bounce-1 1.15s ease-in-out infinite; }
-.eq-bar-2 { height: 14px; animation: eq-bounce-2 0.88s ease-in-out infinite 0.15s; }
-.eq-bar-3 { height: 11px; animation: eq-bounce-3 1.35s ease-in-out infinite 0.3s; }
-.eq-bar-4 { height: 15px; animation: eq-bounce-4 1.05s ease-in-out infinite 0.1s; }
-.eq-bar-5 { height: 9px; animation: eq-bounce-5 1.25s ease-in-out infinite 0.25s; }
+.eq-bar-1, .eq-bar-2, .eq-bar-3, .eq-bar-4, .eq-bar-5 {
+  height: 14px;
+  transform-origin: bottom center;
+}
+.eq-bar-1 { animation: eq-scale-1 1.15s ease-in-out infinite; }
+.eq-bar-2 { animation: eq-scale-2 0.88s ease-in-out infinite 0.15s; }
+.eq-bar-3 { animation: eq-scale-3 1.35s ease-in-out infinite 0.3s; }
+.eq-bar-4 { animation: eq-scale-4 1.05s ease-in-out infinite 0.1s; }
+.eq-bar-5 { animation: eq-scale-5 1.25s ease-in-out infinite 0.25s; }
 
 /* Hide scrollbars cleanly where desired */
 .no-scrollbar::-webkit-scrollbar {
@@ -380,15 +376,13 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #fbbf24, #2dd4bf);
+  background: #fbbf24;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .aurora-orb-1,
   .aurora-orb-2,
-  .aurora-orb-3,
   .animate-spin-slow,
-  .animated-accent-strip,
   .eq-bar-1,
   .eq-bar-2,
   .eq-bar-3,

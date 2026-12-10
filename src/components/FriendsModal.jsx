@@ -361,8 +361,17 @@ export default function FriendsModal({
   };
 
   return (
-    <div className="modal-backdrop-in fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#060c1a]/78 backdrop-blur-xl">
-      <div className="panel-enter relative w-full max-w-2xl glass-panel rounded-3xl overflow-hidden flex flex-col max-h-[88vh]">
+    <div
+      style={{
+        paddingTop: 'calc(var(--safe-top) + 0.75rem)',
+        paddingBottom: 'calc(var(--safe-bottom) + 0.75rem)',
+      }}
+      className="modal-backdrop-in fixed inset-0 z-50 flex items-start sm:items-center justify-center px-3 sm:px-6 bg-[#060c1a]/88 sm:bg-[#060c1a]/78 sm:backdrop-blur-md"
+    >
+      <div
+        style={{ maxHeight: 'calc(100dvh - var(--safe-top) - var(--safe-bottom) - 1.5rem)' }}
+        className="panel-enter relative w-full max-w-2xl glass-panel rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col my-auto"
+      >
         <div className="animated-accent-strip h-1 w-full shrink-0" />
 
         {/* Header */}

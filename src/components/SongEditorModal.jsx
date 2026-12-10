@@ -128,31 +128,40 @@ export default function SongEditorModal({
   if (!isOpen) return null;
 
   return (
-    <div className="modal-backdrop-in fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#060c1a]/78 backdrop-blur-xl overflow-y-auto">
-      <div className="panel-enter relative w-full max-w-3xl glass-panel rounded-3xl overflow-hidden my-auto">
-        <div className="animated-accent-strip h-1 w-full" />
+    <div
+      style={{
+        paddingTop: 'calc(var(--safe-top) + 0.75rem)',
+        paddingBottom: 'calc(var(--safe-bottom) + 0.75rem)',
+      }}
+      className="modal-backdrop-in fixed inset-0 z-50 flex items-start sm:items-center justify-center px-3 sm:px-6 bg-[#060c1a]/88 sm:bg-[#060c1a]/78 sm:backdrop-blur-md"
+    >
+      <div
+        style={{ maxHeight: 'calc(100dvh - var(--safe-top) - var(--safe-bottom) - 1.5rem)' }}
+        className="panel-enter relative w-full max-w-3xl glass-panel rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col my-auto"
+      >
+        <div className="animated-accent-strip h-1 w-full shrink-0" />
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.09] bg-[#0c1428]/70">
-          <div>
-            <h2 className="text-base sm:text-lg font-black uppercase tracking-wider text-white flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-teal-300 shadow-[0_0_12px_#5eead4] animate-pulse" />
-              {initialSong ? 'Şarkıyı Düzenle' : 'DNC MUSIC • Repertuvara Şarkı Ekle'}
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/[0.09] bg-[#0c1428]/80 shrink-0">
+          <div className="min-w-0 pr-2">
+            <h2 className="text-sm sm:text-lg font-black uppercase tracking-wider text-white flex items-center gap-2 truncate">
+              <span className="w-2.5 h-2.5 rounded-full bg-teal-300 shadow-[0_0_10px_#5eead4] shrink-0" />
+              <span className="truncate">{initialSong ? 'Şarkıyı Düzenle' : 'DNC MUSIC • Repertuvara Şarkı Ekle'}</span>
             </h2>
-            <p className="text-[11px] text-slate-300 mt-0.5">
+            <p className="text-[11px] text-slate-300 mt-0.5 truncate">
               İster ekran görüntüsü yapıştırın (CTRL+V), ister söz ve akorları yazın
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-white/10 transition-colors"
+            className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-white/10 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
           {/* Title & Artist */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-2 space-y-1.5">

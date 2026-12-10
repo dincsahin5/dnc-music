@@ -19,10 +19,10 @@ export default function SongCard({ song, category, onPlay, onEdit, onDelete, ind
         }}
       />
 
-      {/* Soft Category Ambient Glow on Hover */}
+      {/* Soft Category Corner Tint (zero blur filter for high mobile FPS) */}
       <div
-        className="absolute -top-10 -right-10 w-36 h-36 rounded-full blur-3xl opacity-15 group-hover:opacity-30 transition-opacity duration-500 pointer-events-none"
-        style={{ backgroundColor: accentColor }}
+        className="absolute -top-12 -right-12 w-36 h-36 rounded-full opacity-20 group-hover:opacity-35 transition-opacity duration-300 pointer-events-none"
+        style={{ background: `radial-gradient(circle, ${accentColor} 0%, transparent 70%)` }}
       />
 
       {/* Top Header: Category & Musician Key/Capo/BPM Badges */}

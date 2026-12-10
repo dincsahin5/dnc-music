@@ -14,7 +14,7 @@ export default function CategoryBar({
   };
 
   return (
-    <div className="relative z-20 w-full py-3 border-b border-white/[0.08] bg-[#0e172e]/55 backdrop-blur-xl">
+    <div className="relative z-20 w-full py-2.5 sm:py-3 border-b border-white/[0.08] bg-[#0e172e]/95 sm:bg-[#0e172e]/75 sm:backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-2 flex-nowrap py-0.5">
           {/* All Songs Button */}
