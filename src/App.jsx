@@ -391,7 +391,7 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main className="relative z-10 flex-1 max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28 sm:pb-10">
+      <main className="relative z-10 flex-1 max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-[calc(6.5rem+var(--safe-bottom))] sm:pb-10">
         {/* Uplifting Studio Hero Welcome Panel */}
         {currentUser && !searchTerm && (
           <section className="card-reveal relative mb-5 sm:mb-6 rounded-2xl sm:rounded-3xl glass-panel-gold overflow-hidden p-4 sm:p-6">

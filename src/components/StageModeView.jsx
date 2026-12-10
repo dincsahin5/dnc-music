@@ -292,7 +292,8 @@ export default function StageModeView({
       <div className="flex-1 relative flex overflow-hidden">
         <div
           key={currentSong.id}
-          className="song-switch-in flex-1 overflow-y-auto p-3 sm:p-8 flex justify-center items-start"
+          style={{ paddingBottom: 'calc(5rem + var(--safe-bottom))' }}
+          className="song-switch-in flex-1 overflow-y-auto px-3 pt-3 sm:p-8 flex justify-center items-start"
         >
           {currentSong.imageData ? (
             <div className="w-full flex justify-center py-2">

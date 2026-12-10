@@ -27,8 +27,8 @@ function applyMobileSafeAreaFallback() {
     if ((isCapAndroid || isAndroidWebView || isAndroidStandalone) && topPx < 14) {
       document.documentElement.style.setProperty('--safe-top', '44px');
     }
-    if ((isCapAndroid || isAndroidWebView || isAndroidStandalone) && bottomPx < 4) {
-      document.documentElement.style.setProperty('--safe-bottom', '18px');
+    if ((isCapAndroid || isAndroidWebView || isAndroidStandalone) && bottomPx < 16) {
+      document.documentElement.style.setProperty('--safe-bottom', '44px');
     }
   } catch {
     // ignore
