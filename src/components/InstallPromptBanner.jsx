@@ -6,6 +6,8 @@ const DISMISS_KEY = 'dnc_install_banner_dismissed_v1';
 function isStandaloneMode() {
   if (typeof window === 'undefined') return true;
   if (window.Capacitor?.isNativePlatform?.()) return true;
+  if (window.pywebview) return true;
+  if (new URLSearchParams(window.location.search).get('desktop') === '1') return true;
   if (window.matchMedia?.('(display-mode: standalone)').matches) return true;
   if (window.navigator?.standalone === true) return true;
   return false;

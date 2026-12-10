@@ -3,7 +3,12 @@
   "appName": "DNC MUSIC",
   "webDir": "dist",
   "server": {
+    "url": "https://dincsahin5.github.io/dnc-music/",
     "androidScheme": "https",
-    "cleartext": true
+    "cleartext": false,
+    "allowNavigation": [
+      "dincsahin5.github.io",
+      "*.supabase.co"
+    ]
   }
 }

@@ -9,12 +9,11 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>
 );
 
-// Register PWA Service Worker on web (HTTPS) for iOS & Android installability; skip inside Capacitor native shell
+// Register PWA Service Worker on HTTPS (enables iOS/Android installability & offline shell fallback)
 if (
   typeof window !== 'undefined' &&
   'serviceWorker' in navigator &&
-  window.location.protocol === 'https:' &&
-  !window.Capacitor?.isNativePlatform?.()
+  window.location.protocol === 'https:'
 ) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});

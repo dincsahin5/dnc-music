@@ -16,6 +16,17 @@ import threading
 import webbrowser
 import socket
 import traceback
+import urllib.request
+
+LIVE_CLOUD_URL = "https://dincsahin5.github.io/dnc-music/?desktop=1"
+
+def is_cloud_reachable(url, timeout=2.5):
+    try:
+        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "DNC-MUSIC-Desktop/2.0"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return 200 <= resp.status < 400
+    except Exception:
+        return False
 
 def get_data_dir():
     """Get persistent directory for user database and logs."""
@@ -914,20 +925,19 @@ def main():
     except Exception as e:
         log(f"Veritabanı hatası: {e}\n{traceback.format_exc()}")
 
-    # Dynamically find a free port to avoid TIME_WAIT collisions
-    port = find_free_port()
-    log(f"Port seçildi: {port}")
-
-    # Start server in background thread with ready signal
-    ready_event = threading.Event()
-    server_thread = threading.Thread(target=run_server, args=(port, ready_event), daemon=True)
-    server_thread.start()
-
-    # Wait until server is confirmed ready
-    ready_event.wait(timeout=5.0)
-
-    url = f"http://127.0.0.1:{port}"
-    log(f"Uygulama adresi: {url}")
+    # Prefer live auto-updating cloud PWA URL when online; fall back to local bundled dist if offline
+    if is_cloud_reachable(LIVE_CLOUD_URL):
+        url = LIVE_CLOUD_URL
+        log(f"Canlı otomatik güncellenen bulut adresi kullanılıyor: {url}")
+    else:
+        port = find_free_port()
+        log(f"Çevrimdışı yedek mod — yerel port seçildi: {port}")
+        ready_event = threading.Event()
+        server_thread = threading.Thread(target=run_server, args=(port, ready_event), daemon=True)
+        server_thread.start()
+        ready_event.wait(timeout=5.0)
+        url = f"http://127.0.0.1:{port}"
+        log(f"Yerel uygulama adresi: {url}")
 
     # Launch PyWebView desktop window
     try:
