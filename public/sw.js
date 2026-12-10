@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dnc-music-shell-v5';
+const CACHE_NAME = 'dnc-music-shell-v6';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

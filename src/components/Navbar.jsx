@@ -49,10 +49,6 @@ export default function Navbar({
                 <span className="w-[2.5px] bg-amber-400 rounded-full eq-bar-4" />
                 <span className="w-[2.5px] bg-rose-300 rounded-full eq-bar-5" />
               </div>
-
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-400/12 border border-sky-400/25 text-sky-200 font-mono">
-                {songCount} Parça
-              </span>
             </div>
 
             {currentUser && (
@@ -86,7 +82,7 @@ export default function Navbar({
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Mobile Search Button */}
           <button
             onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
@@ -99,7 +95,7 @@ export default function Navbar({
           {/* Friends Repertoire */}
           <button
             onClick={onOpenFriendsModal}
-            className="relative flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-b from-amber-400/15 to-amber-500/5 hover:from-amber-400/25 text-amber-200 border border-amber-400/35 text-xs font-bold transition-all hover:-translate-y-0.5 active:scale-95 shadow-sm"
+            className="relative flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-xl bg-gradient-to-b from-amber-400/15 to-amber-500/5 hover:from-amber-400/25 text-amber-200 border border-amber-400/35 text-xs font-bold transition-all hover:-translate-y-0.5 active:scale-95 shadow-sm"
             title="Müzisyen Arkadaşlarının Repertuvarı"
           >
             <Users className="w-3.5 h-3.5 text-amber-300" />
