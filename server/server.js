@@ -272,16 +272,41 @@ app.delete('/api/songs/:id', authMiddleware, (req, res) => {
   }
 });
 
-// 10. GET ALL MUSICIANS (For exploring friends' repertoires)
+// Helper: Check if requester has approved access to owner's repertoire
+function getRepertoireAccess(requesterId, ownerId) {
+  return db
+    .prepare('SELECT * FROM repertoire_access WHERE requesterId = ? AND ownerId = ?')
+    .get(requesterId, ownerId);
+}
+
+// 10. GET ALL MUSICIANS (With repertoire access status for current user)
 app.get('/api/musicians', authMiddleware, (req, res) => {
   try {
-    const musicians = db.prepare(`
-      SELECT u.id, u.username, u.name, u.instrument, COUNT(s.id) as songCount
+    const rows = db.prepare(`
+      SELECT
+        u.id,
+        u.username,
+        u.name,
+        u.instrument,
+        (SELECT COUNT(*) FROM songs s WHERE s.userId = u.id) as songCount,
+        ra.id as accessRequestId,
+        ra.status as rawAccessStatus
       FROM users u
-      LEFT JOIN songs s ON s.userId = u.id
-      GROUP BY u.id
+      LEFT JOIN repertoire_access ra
+        ON ra.ownerId = u.id AND ra.requesterId = ?
       ORDER BY u.name ASC
-    `).all();
+    `).all(req.user.id);
+
+    const musicians = rows.map((row) => ({
+      id: row.id,
+      username: row.username,
+      name: row.name,
+      instrument: row.instrument,
+      songCount: row.songCount,
+      accessStatus: row.id === req.user.id ? 'self' : (row.rawAccessStatus || 'none'),
+      accessRequestId: row.id === req.user.id ? null : (row.accessRequestId || null),
+    }));
+
     res.json(musicians);
   } catch (err) {
     console.error('Get musicians error:', err);
@@ -289,13 +314,178 @@ app.get('/api/musicians', authMiddleware, (req, res) => {
   }
 });
 
-// 11. GET A FRIEND'S REPERTOIRE
+// 10b. GET ACCESS REQUESTS (Incoming & Outgoing for logged in user)
+app.get('/api/access-requests', authMiddleware, (req, res) => {
+  try {
+    const incomingRows = db.prepare(`
+      SELECT
+        ra.id, ra.requesterId, ra.ownerId, ra.status, ra.createdAt, ra.updatedAt,
+        u.username as reqUsername, u.name as reqName, u.instrument as reqInstrument
+      FROM repertoire_access ra
+      JOIN users u ON u.id = ra.requesterId
+      WHERE ra.ownerId = ? AND ra.status IN ('pending', 'approved')
+      ORDER BY CASE WHEN ra.status = 'pending' THEN 0 ELSE 1 END, ra.updatedAt DESC
+    `).all(req.user.id);
+
+    const outgoingRows = db.prepare(`
+      SELECT
+        ra.id, ra.requesterId, ra.ownerId, ra.status, ra.createdAt, ra.updatedAt,
+        u.username as ownerUsername, u.name as ownerName, u.instrument as ownerInstrument
+      FROM repertoire_access ra
+      JOIN users u ON u.id = ra.ownerId
+      WHERE ra.requesterId = ?
+      ORDER BY ra.updatedAt DESC
+    `).all(req.user.id);
+
+    const incoming = incomingRows.map((r) => ({
+      id: r.id,
+      requesterId: r.requesterId,
+      ownerId: r.ownerId,
+      status: r.status,
+      createdAt: r.createdAt,
+      updatedAt: r.updatedAt,
+      requester: {
+        id: r.requesterId,
+        username: r.reqUsername,
+        name: r.reqName,
+        instrument: r.reqInstrument,
+      },
+    }));
+
+    const outgoing = outgoingRows.map((r) => ({
+      id: r.id,
+      requesterId: r.requesterId,
+      ownerId: r.ownerId,
+      status: r.status,
+      createdAt: r.createdAt,
+      updatedAt: r.updatedAt,
+      owner: {
+        id: r.ownerId,
+        username: r.ownerUsername,
+        name: r.ownerName,
+        instrument: r.ownerInstrument,
+      },
+    }));
+
+    const pendingCount = incoming.filter((r) => r.status === 'pending').length;
+
+    res.json({ incoming, outgoing, pendingCount });
+  } catch (err) {
+    console.error('Get access requests error:', err);
+    res.status(500).json({ error: 'Erişim istekleri yüklenemedi.' });
+  }
+});
+
+// 10c. SEND REPERTOIRE ACCESS REQUEST
+app.post('/api/access-requests', authMiddleware, (req, res) => {
+  try {
+    const { ownerId } = req.body || {};
+    if (!ownerId) {
+      return res.status(400).json({ error: 'Hedef müzisyen belirtilmedi.' });
+    }
+    if (ownerId === req.user.id) {
+      return res.status(400).json({ error: 'Kendi repertuvarınıza izin isteği gönderemezsiniz.' });
+    }
+
+    const owner = db.prepare('SELECT id FROM users WHERE id = ?').get(ownerId);
+    if (!owner) {
+      return res.status(404).json({ error: 'Müzisyen bulunamadı.' });
+    }
+
+    const now = Date.now();
+    const existing = getRepertoireAccess(req.user.id, ownerId);
+
+    if (existing) {
+      if (existing.status === 'approved' || existing.status === 'pending') {
+        return res.json(existing);
+      }
+      db.prepare('UPDATE repertoire_access SET status = ?, updatedAt = ? WHERE id = ?')
+        .run('pending', now, existing.id);
+      const updated = db.prepare('SELECT * FROM repertoire_access WHERE id = ?').get(existing.id);
+      return res.json(updated);
+    }
+
+    const reqId = `req-${now}-${Math.random().toString(36).slice(2, 8)}`;
+    db.prepare(`
+      INSERT INTO repertoire_access (id, requesterId, ownerId, status, createdAt, updatedAt)
+      VALUES (?, ?, ?, 'pending', ?, ?)
+    `).run(reqId, req.user.id, ownerId, now, now);
+
+    const created = db.prepare('SELECT * FROM repertoire_access WHERE id = ?').get(reqId);
+    res.json(created);
+  } catch (err) {
+    console.error('Send access request error:', err);
+    res.status(500).json({ error: 'Erişim isteği gönderilemedi.' });
+  }
+});
+
+// 10d. RESPOND TO AN ACCESS REQUEST (Approve or Reject by owner)
+app.post('/api/access-requests/:id/respond', authMiddleware, (req, res) => {
+  try {
+    const { id } = req.params;
+    const { action } = req.body || {};
+    if (action !== 'approve' && action !== 'reject') {
+      return res.status(400).json({ error: 'Geçersiz işlem.' });
+    }
+
+    const existing = db.prepare('SELECT * FROM repertoire_access WHERE id = ?').get(id);
+    if (!existing) {
+      return res.status(404).json({ error: 'Erişim isteği bulunamadı.' });
+    }
+    if (existing.ownerId !== req.user.id) {
+      return res.status(403).json({ error: 'Bu isteği yanıtlama yetkiniz yok.' });
+    }
+
+    const nextStatus = action === 'approve' ? 'approved' : 'rejected';
+    db.prepare('UPDATE repertoire_access SET status = ?, updatedAt = ? WHERE id = ?')
+      .run(nextStatus, Date.now(), id);
+
+    const updated = db.prepare('SELECT * FROM repertoire_access WHERE id = ?').get(id);
+    res.json(updated);
+  } catch (err) {
+    console.error('Respond access request error:', err);
+    res.status(500).json({ error: 'Erişim isteği güncellenemedi.' });
+  }
+});
+
+// 10e. CANCEL OR REVOKE ACCESS REQUEST
+app.delete('/api/access-requests/:id', authMiddleware, (req, res) => {
+  try {
+    const { id } = req.params;
+    const existing = db.prepare('SELECT * FROM repertoire_access WHERE id = ?').get(id);
+    if (!existing) {
+      return res.status(404).json({ error: 'Erişim kaydı bulunamadı.' });
+    }
+    if (existing.requesterId !== req.user.id && existing.ownerId !== req.user.id) {
+      return res.status(403).json({ error: 'Bu erişim kaydını silme yetkiniz yok.' });
+    }
+
+    db.prepare('DELETE FROM repertoire_access WHERE id = ?').run(id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Delete access request error:', err);
+    res.status(500).json({ error: 'Erişim kaydı silinemedi.' });
+  }
+});
+
+// 11. GET A FRIEND'S REPERTOIRE (Requires approved access unless self)
 app.get('/api/musicians/:id/repertoire', authMiddleware, (req, res) => {
   try {
     const targetUserId = req.params.id;
     const musician = db.prepare('SELECT id, username, name, instrument FROM users WHERE id = ?').get(targetUserId);
     if (!musician) {
       return res.status(404).json({ error: 'Müzisyen bulunamadı.' });
+    }
+
+    if (targetUserId !== req.user.id) {
+      const access = getRepertoireAccess(req.user.id, targetUserId);
+      if (!access || access.status !== 'approved') {
+        return res.status(403).json({
+          error: 'Bu müzisyenin repertuvarına erişim izniniz yok. Önce erişim isteği göndermelisiniz.',
+          accessStatus: access?.status || 'none',
+          accessRequestId: access?.id || null,
+        });
+      }
     }
 
     const categories = db.prepare('SELECT * FROM categories WHERE userId = ? ORDER BY createdAt ASC').all(targetUserId);
@@ -312,13 +502,22 @@ app.get('/api/musicians/:id/repertoire', authMiddleware, (req, res) => {
   }
 });
 
-// 12. COPY SONG FROM FRIEND TO OWN REPERTOIRE
+// 12. COPY SONG FROM FRIEND TO OWN REPERTOIRE (Requires approved access unless own song)
 app.post('/api/songs/copy', authMiddleware, (req, res) => {
   try {
     const { songId } = req.body;
     const sourceSong = db.prepare('SELECT * FROM songs WHERE id = ?').get(songId);
     if (!sourceSong) {
       return res.status(404).json({ error: 'Kaynak şarkı bulunamadı.' });
+    }
+
+    if (sourceSong.userId !== req.user.id) {
+      const access = getRepertoireAccess(req.user.id, sourceSong.userId);
+      if (!access || access.status !== 'approved') {
+        return res.status(403).json({
+          error: 'Bu şarkıyı kopyalamak için müzisyenin repertuvarına erişim izniniz olmalı.',
+        });
+      }
     }
 
     // Find or pick a category for the current user (e.g. matching name or first category)

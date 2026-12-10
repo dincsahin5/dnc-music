@@ -49,8 +49,22 @@ db.exec(`
     FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
   );
 
+  CREATE TABLE IF NOT EXISTS repertoire_access (
+    id TEXT PRIMARY KEY,
+    requesterId TEXT NOT NULL,
+    ownerId TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    createdAt INTEGER NOT NULL,
+    updatedAt INTEGER NOT NULL,
+    UNIQUE(requesterId, ownerId),
+    FOREIGN KEY (requesterId) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (ownerId) REFERENCES users(id) ON DELETE CASCADE
+  );
+
   CREATE INDEX IF NOT EXISTS idx_songs_user ON songs(userId);
   CREATE INDEX IF NOT EXISTS idx_categories_user ON categories(userId);
+  CREATE INDEX IF NOT EXISTS idx_access_owner ON repertoire_access(ownerId, status);
+  CREATE INDEX IF NOT EXISTS idx_access_requester ON repertoire_access(requesterId, status);
 `);
 
 export const DEFAULT_CATEGORIES = [

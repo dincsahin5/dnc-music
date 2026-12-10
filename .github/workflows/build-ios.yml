@@ -1,0 +1,95 @@
+name: Build DNC MUSIC iOS IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    env:
+      CI: true
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build Web Assets
+        run: npm run build
+
+      - name: Generate Capacitor iOS Project (SPM)
+        run: |
+          npx cap add ios --packagemanager SPM
+          npx cap sync ios
+
+      - name: Apply DNC MUSIC App Icon to iOS Project
+        run: |
+          ICON_DIR="ios/App/App/Assets.xcassets/AppIcon.appiconset"
+          if [ -d "$ICON_DIR" ] && [ -f "public/icon-512.png" ]; then
+            sips -z 1024 1024 public/icon-512.png --out "$ICON_DIR/AppIcon-512@2x.png"
+          fi
+
+      - name: Build Unsigned iOS App
+        run: |
+          mkdir -p ios_build
+          if [ -d "ios/App/App.xcworkspace" ]; then
+            xcodebuild \
+              -workspace ios/App/App.xcworkspace \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination "generic/platform=iOS" \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              CONFIGURATION_BUILD_DIR="$PWD/ios_build" \
+              build
+          else
+            xcodebuild \
+              -project ios/App/App.xcodeproj \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination "generic/platform=iOS" \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              CONFIGURATION_BUILD_DIR="$PWD/ios_build" \
+              build
+          fi
+
+      - name: Package Unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -r ios_build/App.app Payload/App.app
+          zip -qry dnc-music-ios-unsigned.ipa Payload
+          ls -lh dnc-music-ios-unsigned.ipa
+
+      - name: Upload DNC MUSIC iOS IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DNC-MUSIC-iOS-IPA
+          path: dnc-music-ios-unsigned.ipa
+
+      - name: Publish IPA to GitHub Releases
+        run: |
+          if ! gh release view v2.0.0 >/dev/null 2>&1; then
+            gh release create v2.0.0 \
+              --title "DNC MUSIC v2.0.0 (Bulut — Android & iOS)" \
+              --notes "DNC MUSIC Bulut (Supabase) sürümü.\n\n- **Android:** Aşağıdaki \`dnc-music.apk\` dosyasını indirip kurun.\n- **iPhone / iPad (Önerilen — Süresiz):** Safari'den https://dincsahin5.github.io/dnc-music/ adresini açıp **Paylaş → Ana Ekrana Ekle** yapın.\n- **iOS Sideload (.ipa):** AltStore/Sideloadly kullanıcıları için \`dnc-music-ios-unsigned.ipa\` dosyasını kullanabilirsiniz." \
+              || true
+          fi
+          gh release upload v2.0.0 dnc-music-ios-unsigned.ipa --clobber

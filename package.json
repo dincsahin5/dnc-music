@@ -16,6 +16,8 @@
     "@capacitor/android": "^8.6.0",
     "@capacitor/cli": "^8.6.0",
     "@capacitor/core": "^8.6.0",
+    "@capacitor/ios": "8.6.0",
+    "@supabase/supabase-js": "2.49.4",
     "@tailwindcss/vite": "^4.3.4",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",

@@ -12,10 +12,18 @@ dist
 dist-ssr
 *.local
 
-# Database
+# Database & local secrets
+*.db
 *.db-journal
 *.db-wal
 *.db-shm
+.env
+.env.local
+
+# Python / PyInstaller build outputs
+build/
+__pycache__/
+*.pyc
 
 # Android build outputs
 android/.gradle
