@@ -53,6 +53,9 @@ export default function Navbar({
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-400/12 border border-sky-400/25 text-sky-200 font-mono">
                 {songCount} Parça
               </span>
+              <span className="inline-block text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-teal-400/15 border border-teal-400/30 text-teal-300">
+                v2.2
+              </span>
             </div>
 
             {currentUser && (

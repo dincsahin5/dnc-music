@@ -87,7 +87,7 @@ export default function AuthModal({ isOpen, onLoginSuccess }) {
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.09] mt-1">
               <Sparkles className="w-3 h-3 text-teal-300" />
               <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">
-                Sahne &amp; Repertuvar Sistemi
+                Sahne &amp; Repertuvar • v2.2
               </p>
             </div>
           </div>

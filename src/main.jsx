@@ -17,14 +17,18 @@ function applyMobileSafeAreaFallback() {
     const bottomPx = parseFloat(cs.paddingBottom) || 0;
     document.body.removeChild(probe);
 
+    const ua = navigator.userAgent || '';
+    const isAndroid = /Android/i.test(ua);
     const isCapAndroid = window.Capacitor?.getPlatform?.() === 'android';
-    const isAndroidWebView = /Android/i.test(navigator.userAgent || '') && /wv\)/i.test(navigator.userAgent || '');
+    const isAndroidWebView = isAndroid && /; wv\)/i.test(ua);
+    const isAndroidStandalone =
+      isAndroid && window.matchMedia?.('(display-mode: standalone)').matches;
 
-    if ((isCapAndroid || isAndroidWebView) && topPx < 10) {
-      document.documentElement.style.setProperty('--safe-top', '36px');
+    if ((isCapAndroid || isAndroidWebView || isAndroidStandalone) && topPx < 14) {
+      document.documentElement.style.setProperty('--safe-top', '44px');
     }
-    if ((isCapAndroid || isAndroidWebView) && bottomPx < 4) {
-      document.documentElement.style.setProperty('--safe-bottom', '16px');
+    if ((isCapAndroid || isAndroidWebView || isAndroidStandalone) && bottomPx < 4) {
+      document.documentElement.style.setProperty('--safe-bottom', '18px');
     }
   } catch {
     // ignore
@@ -32,6 +36,8 @@ function applyMobileSafeAreaFallback() {
 }
 
 applyMobileSafeAreaFallback();
+window.addEventListener('DOMContentLoaded', applyMobileSafeAreaFallback);
+requestAnimationFrame(applyMobileSafeAreaFallback);
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -39,13 +45,19 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>
 );
 
-// Register PWA Service Worker on HTTPS (enables iOS/Android installability & offline shell fallback)
+// Register PWA Service Worker with updateViaCache: 'none' so updates apply immediately
 if (
   typeof window !== 'undefined' &&
   'serviceWorker' in navigator &&
   window.location.protocol === 'https:'
 ) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker
+      .register('./sw.js', { updateViaCache: 'none' })
+      .then((reg) => {
+        reg.update().catch(() => {});
+        window.addEventListener('focus', () => reg.update().catch(() => {}));
+      })
+      .catch(() => {});
   });
 }

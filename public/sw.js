@@ -1,10 +1,10 @@
-const CACHE_NAME = 'dnc-music-shell-v3';
+const CACHE_NAME = 'dnc-music-shell-v4';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(['./', './index.html', './manifest.webmanifest']).catch(() => {})
+      cache.addAll(['./manifest.webmanifest']).catch(() => {})
     )
   );
 });
@@ -25,10 +25,31 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Never intercept cross-origin requests (e.g., Supabase API, Storage, Google Fonts)
+  // Never intercept cross-origin requests (Supabase API, Storage, Google Fonts)
   if (url.origin !== self.location.origin) return;
 
-  // Network-first strategy with cache fallback for offline resilience
+  const isHtmlNav =
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('.html');
+
+  // For HTML / root navigation: ALWAYS bypass GitHub Pages' 10-minute max-age=600 cache!
+  if (isHtmlNav) {
+    event.respondWith(
+      fetch(new Request(req.url, { cache: 'no-store' }))
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Hashed static assets: network-first with cache fallback
   event.respondWith(
     fetch(req)
       .then((res) => {
